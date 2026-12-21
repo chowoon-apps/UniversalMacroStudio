@@ -4,6 +4,7 @@ from .organize import relocate, group_indices
 from .studio import LABELS
 from .v09core import validate, used_images
 from .style11 import apply, Hints
+from .version import VERSION
 
 def enhance09(Base):
     class Studio9(Base):
@@ -15,9 +16,9 @@ def enhance09(Base):
             style.configure('TButton',padding=(9,6),background='#e6ecf8',borderwidth=0)
             style.map('TButton',background=[('active','#d3dff5')])
             apply(root,style);self.hints=Hints(root)
-            super().__init__(root);root.title('Universal Macro Studio v0.14')
+            super().__init__(root);root.title('Universal Macro Studio v'+VERSION)
             for w in root.pack_slaves()[0].winfo_children():
-                if isinstance(w,ttk.Label) and 'Universal Macro' in str(w.cget('text')):w.configure(text='Universal Macro Studio  0.14')
+                if isinstance(w,ttk.Label) and 'Universal Macro' in str(w.cget('text')):w.configure(text='Universal Macro Studio  '+VERSION)
             root.after(100,self.debug_tick)
         def build(self):
             super().build();parent=self.steps.master;tabs=parent.master
@@ -83,6 +84,7 @@ def enhance09(Base):
             m.add_separator();m.add_command(label='설정 오류 검사',command=self.check,state='normal' if idle else 'disabled')
             m.add_command(label='자동 일시정지 지정/해제',command=self.breakpoint,state='normal' if idle and sel else 'disabled')
             m.add_command(label='한 단계 실행' if parked else '선택 명령어 테스트',command=self.next_step,state='normal' if parked or (idle and sel and not self.steps.header()) else 'disabled')
+            m.add_separator();m.add_command(label='업데이트 확인',command=self.check_update,state='normal' if idle else 'disabled')
             try:m.tk_popup(self.tools_btn.winfo_rootx(),self.tools_btn.winfo_rooty()+self.tools_btn.winfo_height())
             finally:m.grab_release()
         def set_busy(self,b,run=False):
@@ -100,6 +102,9 @@ def enhance09(Base):
             ids=self.selected_ids()
             if len(ids)!=1 or self.steps.header() or not self.doc['steps'][ids[0]].get('enabled',True):messagebox.showinfo('정지 위치','사용 중인 개별 명령어 하나를 선택하세요.',parent=self.root);return
             self.ctl.stop_after=ids[0];self.follow.set(False);self.stop_notice.set(f'{ids[0]+1}번 완료 후 정지 예정');self.log(self.stop_notice.get());self.refresh(ids[0])
+        def check_update(self):
+            from .update_ui import check
+            check(self)
         def cancel_stop(self):
             if self.ctl:self.ctl.stop_after=None;self.stop_notice.set('정지 예약 취소');self.refresh()
         def change_tab(self,e=None):

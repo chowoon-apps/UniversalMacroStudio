@@ -1,0 +1,66 @@
+# Actions에서 [Run workflow]를 누르면(또는 v 태그) Windows 서버가
+# 배포 ZIP 만들기 → 버전 확인 → Windows 시험(설치·unittest·업데이트 교체/되돌리기) 뒤 "임시 저장(Draft)" 릴리스를 만듭니다.
+# Draft는 [업데이트 확인]에 나타나지 않습니다. 저장소 주인이 GitHub에서 [Publish release]를 눌러야 배포됩니다.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 버전 확인 (태그로 시작했으면 태그와 일치해야 함)
+        id: ver
+        shell: pwsh
+        run: |
+          $text = Get-Content system/macro/version.py -Raw -Encoding utf8
+          if ($text -notmatch "VERSION\s*=\s*'(\d+\.\d+\.\d+)'") { throw 'version.py에서 버전을 읽지 못했습니다.' }
+          $v = $Matches[1]
+          if ('${{ github.ref_type }}' -eq 'tag') {
+            $tag = '${{ github.ref_name }}'.TrimStart('v')
+            if ($tag -ne $v) { throw "프로그램 버전 $v 와 태그 $tag 가 다릅니다." }
+          }
+          "tag=v$v" >> $env:GITHUB_OUTPUT
+          Write-Host "릴리스 버전: v$v"
+
+      - name: Windows 시험 (설치·unittest·업데이트 교체/되돌리기)
+        shell: pwsh
+        run: ./ci/windows-test.ps1
+
+      - name: 배포 ZIP 보관
+        uses: actions/upload-artifact@v4
+        with:
+          name: Universal_Macro_Studio-zip
+          path: dist/Universal_Macro_Studio.zip
+
+      - name: 임시 저장(Draft) 릴리스 만들기
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ steps.ver.outputs.tag }}'
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "::notice::$tag 릴리스가 이미 있어 새로 만들지 않았습니다. 새 버전을 올리려면 버전 번호를 올리세요."
+            exit 0
+          }
+          $global:LASTEXITCODE = 0
+          $zip = 'dist/Universal_Macro_Studio.zip'
+          $h = (Get-FileHash $zip -Algorithm SHA256).Hash
+          $notesFile = "release-notes/$tag.md"
+          $notes = if (Test-Path $notesFile) { Get-Content $notesFile -Raw -Encoding utf8 } else { "Universal Macro Studio $tag" }
+          "$notes`n`nSHA256: $h" | Set-Content -Path notes.md -Encoding utf8
+          gh release create $tag $zip --draft --target $env:GITHUB_SHA --title "Universal Macro Studio $($tag.TrimStart('v'))" --notes-file notes.md

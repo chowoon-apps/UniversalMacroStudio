@@ -1,10 +1,13 @@
 {
-  "start.bat": "31990a25542639be394b7e3c77c5177e0785ea7a60c0855bfe3eb19173f2956b",
+  "start.bat": "c520b586e48684fcf409b0daa785f5751bbab94a24bf6b19cbc36f202322e60f",
+  "사용안내.txt": "299ea841a779ba5ce90240d7259dc383b4be017c8b1372fbd03083b9d272e883",
+  "system/development/build_release.py": "b3834bc7dc5e4ab712154b1fe11fc657b70ec9850fb3a607c7a51d6fbb93dc1e",
   "system/development/tests/test_v09.py": "9f52944c7b0f8101ed53b78550f1de06c1194999b08ac1754ab0062a34b019af",
   "system/development/tests/test_v11.py": "a840a8b119dab202d1d91f162fcaec42cf06b1ede6aca96c962ad9c8260f38a7",
   "system/development/tests/test_v12.py": "e2b56c278bf8a31778f0074f7cb1cd061983965aa66f37b56d485ea911b27375",
   "system/development/tests/test_v13.py": "9ab765ba3d5b386a3c8003dee8fba46a1969c7bb33be66c0d2358f807aae9c4c",
   "system/development/tests/test_v14.py": "8add04bfa44915e9e155bdadae5eed73b90c167a0c8aee5ca19db0a30e33371b",
+  "system/development/tests/test_v15.py": "768d5ab6810bcf828137f4e446556ec921b3bb1e7344bcab4182528d2f91dd0d",
   "system/development/검증결과.txt": "7bfa887a7ac25eeeb69058f8ccefd8547ff98b6785f1381a13ba7993d2f1f3a3",
   "system/launch.pyw": "b9de448210d15b0495f4f02ecda015a69ed76553bf8097bebfaa3378033f8fdb",
   "system/macro/__init__.py": "04d9e6640300404533626d1c859b3cf2edc24d240dae7e77b6ea4c6053be3ff0",
@@ -21,12 +24,14 @@
   "system/macro/studio.py": "964a1cb26ec8d48375f62045455d065842bf2dfe0d6190d265b8ad98632aa146",
   "system/macro/style11.py": "cf4d80c3e48665409a8325013f891bcb58735f11bca188193b25bf6a41d932fd",
   "system/macro/ui08.py": "3ab3702295425aa837434c85b474c3eb18f6996f82279e1507635c929901c720",
-  "system/macro/ui09.py": "5ae39ff285acc54ead1e6b53bb22320131ae3630fee0b425e793871eb4cecba0",
+  "system/macro/ui09.py": "27799bf07c609eef5c7915cbc46a9b0fcafac74e5eb327a0cea56977e244aa41",
+  "system/macro/update_ui.py": "bf5660852daf4d07ec71c4fe6143f48ce770956b1079e02a74a8e67e96b2518d",
+  "system/macro/updater.py": "1429cd35284f6b94afcd6424bf096ea728d9b9e76847946d7e747681cbe82e09",
   "system/macro/v09core.py": "aab381cbd08716e42f1d3a117d3bfcdef9bcfab151f2cf1a2f8726f3381cb6de",
+  "system/macro/version.py": "3e78d2c93f78cb50049dbc1bc7ca9175d50261d40c1cf1b3bfffd0589027c5e6",
   "system/macro/windowing.py": "987b4dd17b7a03548f30860e43a84e3535484c1003bfc1c44833f3764ab88b71",
   "system/macro/workflow.py": "bb2fe6c3847ed37f2b8dd8352cc8c692d0177bf671fb9626b92b82e2ce15d41c",
-  "system/main.py": "36bc93ecdc437efbcd1bd9d4f4bd3c85d8a499a4bfc2fac50a00e85deb9ad740",
+  "system/main.py": "0d6f551b8aabe41065d03e718ec8e4919d86cf92c537f493bd00c86b8c8adfdf",
   "system/requirements.txt": "81210a33c8bc75def91832fb9f6ab27a96ca6af33217ae2c082392877a222828",
-  "system/setup.bat": "5c2da17249ddae829f2183411cb08b0270a669ea5b9a5eb2c8e642cb0e7ad8db",
-  "사용안내.txt": "906f586901a1c4dd076a68bb5250a52f6070d0ef4e4c45b226d4233f1f43f9f5"
+  "system/setup.bat": "729f251093a88ada7d550bcdc1e59545ea15f50fab0f66167e521fd7fb852494"
 }

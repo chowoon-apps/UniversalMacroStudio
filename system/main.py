@@ -382,4 +382,7 @@ Studio=enhance(Studio,blank)
 from macro.ui09 import enhance09
 Studio=enhance09(Studio)
 if __name__=='__main__':
-    root=tk.Tk();Studio(root);root.mainloop()
+    root=tk.Tk();Studio(root)
+    from macro.updater import signal_ready
+    root.after(300,lambda:signal_ready(DATA))  # 업데이트 후 새 버전이 정상 시작되었음을 알림
+    root.mainloop()

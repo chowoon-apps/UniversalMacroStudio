@@ -25,6 +25,7 @@ if errorlevel 1 goto fail
 "%VENV%\Scripts\python.exe" -c "import sys, tkinter, PIL.Image, cv2; assert sys.version_info >= (3,11)"
 if errorlevel 1 goto fail
 if not exist "%VENV%\Scripts\pythonw.exe" goto fail
+copy /y "%~dp0requirements.txt" "%VENV%\ums_requirements.txt" >nul
 exit /b 0
 :fail
 echo Setup failed. Check Python 3.11 or newer, internet access and the error above.

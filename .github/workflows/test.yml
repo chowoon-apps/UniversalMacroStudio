@@ -1,0 +1,31 @@
+# main에 코드가 올라올 때마다 GitHub의 Windows 서버에서 시험만 합니다. 릴리스는 만들지 않습니다.
+name: test
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-test:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Windows 시험 (설치·unittest·업데이트 교체/되돌리기)
+        shell: pwsh
+        run: ./ci/windows-test.ps1
+
+      - name: 배포 ZIP 보관
+        uses: actions/upload-artifact@v4
+        with:
+          name: Universal_Macro_Studio-test-zip
+          path: dist/Universal_Macro_Studio.zip
