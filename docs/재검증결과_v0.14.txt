@@ -1,0 +1,56 @@
+2026-12-11 인수인계 재검증
+원본 ZIP CRC: 통과
+원본 내부 SHA-256 목록: 30/30 일치
+Linux/Xvfb unittest (실제 Windows 또는 MuMu 아님)
+
+test_branch_returns_shares_values_skips_sequential (test_v09.Tests.test_branch_returns_shares_values_skips_sequential) ... ok
+test_breakpoint_step_stop (test_v09.Tests.test_breakpoint_step_stop) ... ok
+test_cycle (test_v09.Tests.test_cycle) ... ok
+test_editor_swipe_and_group_values (test_v09.Tests.test_editor_swipe_and_group_values) ... ok
+test_empty_group_returns (test_v09.Tests.test_empty_group_returns) ... ok
+test_failure_event (test_v09.Tests.test_failure_event) ... ok
+test_group_only_call (test_v09.Tests.test_group_only_call) ... ok
+test_image_original_dimensions (test_v09.Tests.test_image_original_dimensions) ... ok
+test_image_replace_and_retune_no_duplicates (test_v09.Tests.test_image_replace_and_retune_no_duplicates) ... ok
+test_legacy_branch_remap (test_v09.Tests.test_legacy_branch_remap) ... ok
+test_legacy_swipe (test_v09.Tests.test_legacy_swipe) ... ok
+test_missing_target (test_v09.Tests.test_missing_target) ... ok
+test_move_out_keeps_empty_group_and_reference (test_v09.Tests.test_move_out_keeps_empty_group_and_reference) ... ok
+test_nan (test_v09.Tests.test_nan) ... ok
+test_nested (test_v09.Tests.test_nested) ... ok
+test_package_validation_no_command (test_v09.Tests.test_package_validation_no_command) ... ok
+test_restart_recovery (test_v09.Tests.test_restart_recovery) ... ok
+test_selected_branch_step (test_v09.Tests.test_selected_branch_step) ... ok
+test_windows_tk_app_and_editors (test_v09.Tests.test_windows_tk_app_and_editors) ... ok
+test_checkbox_and_tool_menu (test_v11.UI.test_checkbox_and_tool_menu) ... ok
+test_dropdown_explicit_add_and_image_access (test_v11.UI.test_dropdown_explicit_add_and_image_access) ... ok
+test_new_branch_add_and_extract (test_v11.UI.test_new_branch_add_and_extract) ... ok
+test_selected_tab_geometry_stable (test_v11.UI.test_selected_tab_geometry_stable) ... ok
+test_toolbar_and_branch_visibility (test_v11.UI.test_toolbar_and_branch_visibility) ... ok
+test_branch_start_selected_only (test_v12.Regression.test_branch_start_selected_only) ... ok
+test_main_start_selected (test_v12.Regression.test_main_start_selected) ... ok
+test_project_bar_and_run_buttons (test_v12.Regression.test_project_bar_and_run_buttons) ... ok
+test_recapture_and_shared_isolation (test_v12.Regression.test_recapture_and_shared_isolation) ... ok
+test_save_only_selected_asset (test_v12.Regression.test_save_only_selected_asset) ... ok
+test_selected_missing_value (test_v12.Regression.test_selected_missing_value) ... ok
+test_mumu_mismatch_never_shutdown (test_v13.NewTests.test_mumu_mismatch_never_shutdown) ... ok
+test_mumu_mock_reconnect (test_v13.NewTests.test_mumu_mock_reconnect) ... ok
+test_normal_finish_only (test_v13.NewTests.test_normal_finish_only) ... ok
+test_resize_bounds_and_original_pixels (test_v13.NewTests.test_resize_bounds_and_original_pixels) ... ok
+test_stop_after_call_return (test_v13.NewTests.test_stop_after_call_return) ... ok
+test_stop_after_command (test_v13.NewTests.test_stop_after_command) ... ok
+test_ui_until_and_reserve (test_v13.NewTests.test_ui_until_and_reserve) ... ok
+test_unreached_stop_target (test_v13.NewTests.test_unreached_stop_target) ... ok
+test_failed_ocr_never_reuses_previous (test_v14.OCRTests.test_failed_ocr_never_reuses_previous) ... ok
+test_normalization (test_v14.OCRTests.test_normalization) ... ok
+test_numeric_saved_value_plain_adb (test_v14.OCRTests.test_numeric_saved_value_plain_adb) ... ok
+test_ocr_dialog_and_saved_choice (test_v14.OCRTests.test_ocr_dialog_and_saved_choice) ... ok
+test_ocr_editor_values_and_cursor (test_v14.OCRTests.test_ocr_editor_values_and_cursor) ... ok
+test_ocr_retry_and_branch (test_v14.OCRTests.test_ocr_retry_and_branch) ... ok
+test_real_local_ocr (test_v14.OCRTests.test_real_local_ocr) ... ok
+test_region_and_options (test_v14.OCRTests.test_region_and_options) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 3.099s
+
+OK

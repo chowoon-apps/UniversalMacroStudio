@@ -1,0 +1,76 @@
+﻿Universal Macro Studio v0.14 검증 결과
+2026-12-03
+
+- v0.13 ZIP 기반, 이전 코드 변경 사항 유지.
+- Linux 가상 화면 (xvfb)에서 기존 38개 + 새 8개 = 총 46개 unittest 통과.
+- 추가 검증: 숫자 형식/앞자리 0, 영역/설정 검증, 기본 ADB 숫자 입력 연동(모의), 재시도와 조건 그룹(모의), 이전 값 재사용 방지(모의), 실제 Tesseract 합성 이미지 인식, OCR 편집 설정 및 커서 위치, OCR 대화상자 및 저장값 선택.
+- 사용자 첨부 정지 화면의 숫자 영역을 실제 Tesseract로 읽었으며 화면의 6자리 숫자와 일치 (엔진 신뢰도 약 83.7%). 화면 또는 번호를 배포 파일에 포함하지 않음.
+- 기존 projects.json 및 projects.bak.json 모두 validate 및 JSON 왕복, PNG 15개씩 검사 통과. 원본 변경 없음.
+- 실제 Windows 설치, 한국어 IME 조합, MuMu ADB 및 게임 내 입력, 게임별 OCR 실시간 정확도는 미검증.
+- OCR은 외부 로컬 Tesseract 실행파일 필요. 신규 OCR 테스트는 엔진 설치 환경에서 실행됨.
+- Windows 기본 Tk Entry 변경은 개선 시도이며 실제 한글 커서 오류 해결 여부는 확인 필요.
+- 미구현: 특수 숫자 단위 자동 환산, OCR 인식 실패 전용 분기 그룹 (기본 정지 또는 건너뛰기), OCR 단일 명령 내 조건 비교 (기존 값 비교 분기로 연결).
+
+--- 이전 v0.13 검증 기록 ---
+Universal Macro Studio v0.13 — 검증 결과
+
+[직접 검증: Linux/Xvfb 및 모의 ADB]
+기존 30개 + 신규 8개 자동 테스트 통과.
+첨부 projects.json, projects.bak.json을 임시 Tk 환경에서 불러오기/저장 후 명령어·그룹·이미지·해상도 비교 및 이미지 PNG 검증 통과. 원본 변경 없음.
+신규 기능: 정지 위치 도달, 호출 그룹 복귀 후 정지, 미도달 기록, 캡처 픽셀/경계, 정상 완료 후 앱 동작, MuMu 명령과 포트 변경 모의 테스트, 잘못된 인스턴스 종료 방지, UI 정지 예약.
+
+[직접 미검증 및 제한]
+Windows/MuMu 실제 CLI 종료·부팅·연결, 게임 실행/종료, 한글 입력, 장시간 실행 및 Windows DPI, 실제 게임 화면의 오른쪽 미리보기 드래그 조작은 미검증. MuMu CLI의 버전별 응답 형식이 다를 수 있음. MuMu 대상 인스턴스 번호는 직접 선택. 설치 앱은 패키지 이름 표시. 이전 캡처는 원본 화면이 없으면 다시 캡처 필요. 주기적 재시작, 자동 재시도, 완료 후 자동 반복, 자동 접속 상태 판별은 구현하지 않음. 기존 앱 재시작 동작을 유지하되 새 UI에서 종료 후 대기 지정 가능.
+
+[참고]
+https://github.com/jasoft/ursoft-skills/blob/main/skills/mumu-manager-cli/references/mumu-manager-cli.md
+https://github.com/mohdkey/mcp-mumu
+
+[실행 로그]
+test_branch_returns_shares_values_skips_sequential (test_v09.Tests.test_branch_returns_shares_values_skips_sequential) ... ok
+test_breakpoint_step_stop (test_v09.Tests.test_breakpoint_step_stop) ... ok
+test_cycle (test_v09.Tests.test_cycle) ... ok
+test_editor_swipe_and_group_values (test_v09.Tests.test_editor_swipe_and_group_values) ... ok
+test_empty_group_returns (test_v09.Tests.test_empty_group_returns) ... ok
+test_failure_event (test_v09.Tests.test_failure_event) ... ok
+test_group_only_call (test_v09.Tests.test_group_only_call) ... ok
+test_image_original_dimensions (test_v09.Tests.test_image_original_dimensions) ... ok
+test_image_replace_and_retune_no_duplicates (test_v09.Tests.test_image_replace_and_retune_no_duplicates) ... ok
+test_legacy_branch_remap (test_v09.Tests.test_legacy_branch_remap) ... ok
+test_legacy_swipe (test_v09.Tests.test_legacy_swipe) ... ok
+test_missing_target (test_v09.Tests.test_missing_target) ... ok
+test_move_out_keeps_empty_group_and_reference (test_v09.Tests.test_move_out_keeps_empty_group_and_reference) ... ok
+test_nan (test_v09.Tests.test_nan) ... ok
+test_nested (test_v09.Tests.test_nested) ... ok
+test_package_validation_no_command (test_v09.Tests.test_package_validation_no_command) ... ok
+test_restart_recovery (test_v09.Tests.test_restart_recovery) ... ok
+test_selected_branch_step (test_v09.Tests.test_selected_branch_step) ... ok
+test_windows_tk_app_and_editors (test_v09.Tests.test_windows_tk_app_and_editors) ... ok
+test_checkbox_and_tool_menu (test_v11.UI.test_checkbox_and_tool_menu) ... ok
+test_dropdown_explicit_add_and_image_access (test_v11.UI.test_dropdown_explicit_add_and_image_access) ... ok
+test_new_branch_add_and_extract (test_v11.UI.test_new_branch_add_and_extract) ... ok
+test_selected_tab_geometry_stable (test_v11.UI.test_selected_tab_geometry_stable) ... ok
+test_toolbar_and_branch_visibility (test_v11.UI.test_toolbar_and_branch_visibility) ... ok
+test_branch_start_selected_only (test_v12.Regression.test_branch_start_selected_only) ... ok
+test_main_start_selected (test_v12.Regression.test_main_start_selected) ... ok
+test_project_bar_and_run_buttons (test_v12.Regression.test_project_bar_and_run_buttons) ... ok
+test_recapture_and_shared_isolation (test_v12.Regression.test_recapture_and_shared_isolation) ... ok
+test_save_only_selected_asset (test_v12.Regression.test_save_only_selected_asset) ... ok
+test_selected_missing_value (test_v12.Regression.test_selected_missing_value) ... ok
+test_mumu_mismatch_never_shutdown (test_v13.NewTests.test_mumu_mismatch_never_shutdown) ... ok
+test_mumu_mock_reconnect (test_v13.NewTests.test_mumu_mock_reconnect) ... ok
+test_normal_finish_only (test_v13.NewTests.test_normal_finish_only) ... ok
+test_resize_bounds_and_original_pixels (test_v13.NewTests.test_resize_bounds_and_original_pixels) ... ok
+test_stop_after_call_return (test_v13.NewTests.test_stop_after_call_return) ... ok
+test_stop_after_command (test_v13.NewTests.test_stop_after_command) ... ok
+test_ui_until_and_reserve (test_v13.NewTests.test_ui_until_and_reserve) ... ok
+test_unreached_stop_target (test_v13.NewTests.test_unreached_stop_target) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 2.504s
+
+OK
+
+[호환성]
+projects.json load/save & images OK
+projects.bak.json load/save & images OK
