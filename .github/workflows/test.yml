@@ -29,3 +29,25 @@ jobs:
         with:
           name: Universal_Macro_Studio-test-zip
           path: dist/Universal_Macro_Studio.zip
+
+  csharp-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: C# 버전 시험 (빌드·엔진·화면·업데이트·Python과 비교)
+        shell: pwsh
+        env:
+          SHOW_SCREENS: '1'
+        run: ./ci/csharp-test.ps1
+
+      - name: C# 시험판 보관
+        uses: actions/upload-artifact@v4
+        with:
+          name: UniversalMacroStudio-csharp-test
+          path: csharp/bin/Release/net48/UniversalMacroStudio.exe
