@@ -49,7 +49,7 @@ namespace UMS
             var r = Rows[e.Index]; var g = e.Graphics; var b = e.Bounds; bool sel = (e.State & DrawItemState.Selected) != 0; var steps = Doc.Arr("steps");
             var back = r.IsGroup ? Color.FromArgb(234, 239, 249) : Ui.Panel; string st = r.IsGroup ? null : StateOf(r.Index); bool stop = !r.IsGroup && StopAt() == r.Index;
             if (st == "완료") back = Color.FromArgb(222, 243, 232); else if (st == "실패") back = Color.FromArgb(252, 222, 226); else if (st == "실행 중") back = Color.FromArgb(255, 241, 194); if (stop) back = Color.FromArgb(255, 228, 228);
-            if (sel) back = st == null && !stop ? Color.FromArgb(214, 227, 252) : ControlPaint.Dark(back, .03f);
+            if (sel) back = st == null && !stop ? Color.FromArgb(214, 227, 252) : Color.FromArgb(back.R * 93 / 100, back.G * 93 / 100, back.B * 93 / 100);
             using (var f = new SolidBrush(back)) g.FillRectangle(f, b); if (sel) using (var f = new SolidBrush(Ui.Accent)) g.FillRectangle(f, b.X, b.Y, Ui.S(3), b.Height);
             using (var p = new Pen(Color.FromArgb(238, 241, 247))) g.DrawLine(p, b.X, b.Bottom - 1, b.Right, b.Bottom - 1);
             int x = b.X + Ui.S(8); int mid = b.Y + b.Height / 2; const TextFormatFlags T = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;

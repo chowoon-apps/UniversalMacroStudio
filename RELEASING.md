@@ -23,3 +23,10 @@
 새 버전이 창을 띄우면 `ready.json` 작성 → 이전 버전 종료.
 90초(라이브러리 재설치가 필요하면 600초) 안에 신호가 없으면 백업으로 되돌리고 이전 창을 다시 보여 줍니다.
 백업은 자동으로 지우지 않습니다.
+
+# C# 버전 (0.20부터, csharp/)
+
+1. 버전: `csharp/src/Updater.cs`의 `AppInfo.Version`과 `csharp/UniversalMacroStudio.csproj`의 Version/AssemblyVersion/FileVersion을 같은 값으로.
+2. 설명: `release-notes/v<버전>.md` → main push → `test.yml`의 **csharp-test** 통과 확인.
+3. Actions → **release-csharp** → [Run workflow] → Draft(Pre-release) → 내용 확인 후 [Publish release]. **Pre-release 표시를 끄지 않습니다**(끄면 Python 0.15의 업데이트 확인이 오류를 냄).
+4. 업데이트 조건: 태그 `vX.Y.Z`, 첨부 `UniversalMacroStudio.exe`, 설명의 `SHA256:` 줄과 크기·GitHub digest 일치, EXE 이름·버전 일치.

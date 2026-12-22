@@ -1,0 +1,38 @@
+# Actions에서 [Run workflow]를 누르면 Windows 서버가 C# 버전을 빌드하고 모든 시험을 통과한 뒤
+# "임시 저장(Draft) + Pre-release" 릴리스를 만듭니다. 저장소 주인이 [Publish release]를 눌러야 공개됩니다.
+name: release-csharp
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 빌드와 시험
+        shell: pwsh
+        run: ./ci/csharp-test.ps1
+
+      - name: Draft 릴리스 만들기
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $exe = 'csharp/bin/Release/net48/UniversalMacroStudio.exe'
+          $v = [Version](Get-Item $exe).VersionInfo.FileVersion; $tag = "v$($v.Major).$($v.Minor).$($v.Build)"
+          if ((Get-Content csharp/src/Updater.cs -Raw -Encoding utf8) -notmatch "Version = `"$($tag.Substring(1))`"") { throw "AppInfo.Version과 csproj 버전이 다릅니다." }
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) { Write-Host "::notice::$tag 릴리스가 이미 있습니다. 새로 만들려면 버전을 올리세요."; exit 0 }
+          $global:LASTEXITCODE = 0
+          $notes = Get-Content "release-notes/$tag.md" -Raw -Encoding utf8
+          "$notes`n`nSHA256: $((Get-FileHash $exe -Algorithm SHA256).Hash)" | Set-Content notes.md -Encoding utf8
+          gh release create $tag $exe --draft --prerelease --target $env:GITHUB_SHA --title "Universal Macro Studio $($tag.Substring(1)) (C# 미리보기)" --notes-file notes.md
