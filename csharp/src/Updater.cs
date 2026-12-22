@@ -16,7 +16,7 @@ namespace UMS
 {
     static class AppInfo
     {
-        public const string Version = "0.20.0", Name = "UniversalMacroStudio", Label = "Universal Macro Studio";
+        public const string Version = "0.21.0", Name = "UniversalMacroStudio", Label = "Universal Macro Studio";
         /// <summary>미리보기 기간에는 GitHub의 Pre-release도 업데이트로 받습니다. 정식판에서 false로 바꿉니다.</summary>
         public const bool Preview = true;
         public static string Title { get { return Label + " " + Version + (Preview ? " (C# 미리보기)" : ""); } }
@@ -39,10 +39,11 @@ namespace UMS
         {
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; var r = (HttpWebRequest)WebRequest.Create(url); r.UserAgent = "UniversalMacroStudio-Updater/" + AppInfo.Version; r.Timeout = 20000; r.ReadWriteTimeout = 30000; return r;
         }
-        public static UpdateInfo Check()
+        public static UpdateInfo Check() { return Check(new Version(AppInfo.Version)); }
+        public static UpdateInfo Check(Version current)
         {
             var r = Request("https://api.github.com/repos/" + Repo + "/releases?per_page=30"); r.Accept = "application/vnd.github+json";
-            try { using (var a = r.GetResponse()) using (var s = new StreamReader(a.GetResponseStream(), Encoding.UTF8)) return Parse(s.ReadToEnd(), AppInfo.Preview); }
+            try { using (var a = r.GetResponse()) using (var s = new StreamReader(a.GetResponseStream(), Encoding.UTF8)) return Parse(s.ReadToEnd(), AppInfo.Preview, current); }
             catch (WebException e)
             {
                 var h = e.Response as HttpWebResponse; if (h != null && ((int)h.StatusCode == 403 || (int)h.StatusCode == 429)) throw new UserError("GitHub 확인 횟수 제한에 걸렸습니다. 1시간쯤 뒤에 다시 시도하세요.");
@@ -50,7 +51,7 @@ namespace UMS
             }
         }
         /// <summary>릴리스 목록에서 이 EXE가 들어 있는 가장 높은 버전을 고릅니다(같은 저장소의 Python 버전은 건너뜀).</summary>
-        public static UpdateInfo Parse(string json, bool preview)
+        public static UpdateInfo Parse(string json, bool preview, Version current = null)
         {
             var l = Json.Parse(json) as List<object>; if (l == null) throw new UserError("업데이트 정보를 읽을 수 없습니다."); UpdateInfo best = null;
             foreach (var d in l.OfType<JObj>())
@@ -61,7 +62,7 @@ namespace UMS
                 best = new UpdateInfo { Version = v, Tag = d.Str("tag_name"), Notes = Regex.Replace(body, @"^SHA256:.*$", "", RegexOptions.Multiline).Trim(), Url = a.Str("browser_download_url"), Size = a.Has("size") ? (long)a.Dbl("size") : 0, Sha256 = h.Count == 1 ? h[0].Groups[1].Value.ToLowerInvariant() : null };
                 if (dg.StartsWith("sha256:") && best.Sha256 != null && dg.Substring(7).ToLowerInvariant() != best.Sha256) best.Sha256 = null;
             }
-            if (best == null || best.Version <= new Version(AppInfo.Version)) return null;
+            if (best == null || best.Version <= (current ?? new Version(AppInfo.Version))) return null;
             if (!best.Url.StartsWith("https://github.com/" + Repo + "/releases/download/" + best.Tag + "/", StringComparison.Ordinal)) throw new UserError("허용되지 않은 다운로드 주소라 업데이트하지 않습니다.");
             if (best.Sha256 == null) throw new UserError("릴리스의 SHA256 확인 값이 없거나 서로 달라 업데이트하지 않습니다."); if (best.Size <= 0 || best.Size > 100L << 20) throw new UserError("릴리스 파일 크기 정보가 올바르지 않습니다."); return best;
         }

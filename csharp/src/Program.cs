@@ -18,6 +18,7 @@ namespace UMS
             if (cmd == "--parity") { Parity.Run(a[1], a[2]); return 0; }
             Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); Ui.Init();
             if (cmd == "--self-test") return SelfTest.Run(a[1], a.Length > 2 ? a[2] : null);
+            if (cmd == "--self-test-fetch") return SelfTest.Fetch(a[1]);
             if (cmd == "--self-test-update") return SelfTest.Update(a[1], a.Length > 2 ? a[2] : "");
             if (a.Length > 2 && a[2] == "--crash") return 3; // 시험: 켜지자마자 꺼지는 새 버전
             int from = 0; if (cmd == "--updated" && a.Length > 1) int.TryParse(a[1], out from); string report = a.Length > 2 && a[2] == "--report" ? a[3] : null;

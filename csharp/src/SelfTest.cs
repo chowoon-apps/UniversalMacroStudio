@@ -25,7 +25,7 @@ namespace UMS
         public static int Run(string report, string screens)
         {
             shots = screens; if (shots != null) Directory.CreateDirectory(shots); tmp = Path.Combine(Path.GetTempPath(), "ums-test-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(tmp);
-            try { Test("엔진", EngineTests); Test("동시 제어", ControlTests); Test("이미지", ImageTests); Test("저장", StoreTests); Test("재시작", RestartTests); Test("업데이트 정보", UpdateTests); Test("화면", UiTests); Test("설정 창", EditorTests); Test("모든 설정 창", AllEditors); Test("큰 배율", Scaled); Test("실제 OCR", OcrTest); }
+            try { Test("엔진", EngineTests); Test("동시 제어", ControlTests); Test("이미지", ImageTests); Test("저장", StoreTests); Test("재시작", RestartTests); Test("업데이트 정보", UpdateTests); Test("화면", UiTests); Test("쉬운 시작", StartTests); Test("설정 창", EditorTests); Test("모든 설정 창", AllEditors); Test("큰 배율", Scaled); Test("실제 OCR", OcrTest); }
             finally { try { Directory.Delete(tmp, true); } catch (IOException) { } }
             log.AppendLine(bad == 0 ? "PASS" : "FAIL " + bad); File.WriteAllText(report, log.ToString(), new UTF8Encoding(false)); return bad == 0 ? 0 : 1;
         }
@@ -116,6 +116,30 @@ namespace UMS
                 dev.Screen = n => { throw new UserError("기기 연결 끊김"); }; f.TestDo(() => Spec.Steps(f.Doc)[1]["title"] = "x"); f.SetList("", false); said.Clear(); f.Run("all"); Pump(f, () => !f.Busy); Is(said.Any(x => x.Contains("기기 연결 끊김")) && !f.Busy, "기기가 끊기면 이유를 알리고 다시 쓸 수 있음"); f.LoadDoc(d); dev.Screen = n => game; f.TestTab(1); Shot(f, "06-목록 반복"); f.TestTab(2); Shot(f, "07-실행 설정"); f.TestTab(3); Shot(f, "08-이미지"); f.TestTab(0);
                 using (var m = f.ToolMenu()) Is(m.Items.OfType<ToolStripMenuItem>().Any(i => i.Text == "업데이트 확인" && i.Enabled), "도구 메뉴에 업데이트 확인"); Is(MainForm.Risks(Doc(Step("player_restart"), Step("app_close"))).Contains("앱플레이어"), "가져올 매크로의 큰 동작 안내"); f.Close();
             }
+        }
+        static void StartTests()
+        {
+            Is(Finder2.Candidates(new[] { 80, 16384, 16416, 16400, 5555, 5037, 7555, 445, 62001 }).SequenceEqual(new[] { 16384, 16416, 5555, 7555, 62001 }), "앱플레이어 포트만 확인"); string ad = Path.Combine(tmp, "MuMu", "nx_device", "shell"), an = Path.Combine(tmp, "MuMu", "nx_main"); Directory.CreateDirectory(ad); Directory.CreateDirectory(an); File.WriteAllText(Path.Combine(an, "adb.exe"), ""); Is(Finder2.Near(ad) == Path.Combine(an, "adb.exe"), "앱플레이어 폴더에서 adb 찾기");
+            foreach (var x in Templates.All) { var t = Templates.Make(x[0]); t["size"] = Py.List(540, 960); Is(Throws(() => Exec(t), "아직 설정하지 않은") && Spec.Steps(t).Count(s => s.Bool("todo")) >= 2, "예제는 설정 전에는 실행되지 않음: " + x[1]); foreach (var s in Spec.Steps(t)) if (s.Bool("todo")) s["enabled"] = false; Spec.Validate(t); }
+            var big = Game(); var d = Doc(Step("click", "x", 270, "y", 480, "rx", 20, "ry", 10, "delay", 0), Step("swipe", "x", 0, "y", 0, "x2", 539, "y2", 959, "ms", 300, "delay", 0), Step("image_click", "image", "i", "timeout", 0.0, "random_inside", false)); d["size"] = Py.List(540, 960); d.Obj("images")["i"] = JObj.Of("png", big.Crop(150, 780, 389, 869).ToBase64(), "threshold", .9);
+            var r = Rescale.Run(d, 1080, 1920); var a0 = Spec.Args(Spec.Steps(r)[0]); var a1 = Spec.Args(Spec.Steps(r)[1]); Is(a0.Int("x") == 541 && a0.Int("y") == 961 && a0.Int("rx") == 40 && a1.Int("x2") == 1079 && a1.Int("y2") == 1919 && Spec.Size(d)[0] == 540, "해상도 맞추기: 좌표"); var bigger = new Frame(1080, 1920, Resample.Run(big.Px, 540, 960, 3, 1080, 1920, Resample.Kind.Bilinear)); var m = Finder.Find(bigger, r.Obj("images").Obj("i")); Is(m.Found && Math.Abs(m.Box[0] - 300) <= 2 && Math.Abs(m.Box[1] - 1560) <= 2, "해상도 맞추기: 바꾼 이미지로 찾기 " + (m.Score * 100).ToString("0.0") + "%"); Is(Throws(() => Rescale.Run(d, 1920, 1080), "비율"), "비율이 다르면 거부");
+            string lnk = Path.Combine(tmp, "t.lnk"); MainForm.MakeShortcut(lnk, AppInfo.Exe); Is(new FileInfo(lnk).Length > 100, "바로 가기 만들기");
+            using (var f = Form("guide"))
+            {
+                var dev = new FakeDevice { Serial = "127.0.0.1:16384", Screen = n => big }; f.DeviceHook = () => dev; f.FindHook = () => new List<string> { "127.0.0.1:16384" }; Answers(true);
+                using (var g = new StartGuide(f)) { g.Show(); Pump(g, () => g.StateText.StartsWith("연결되었습니다")); Shot(g, "16-시작 도우미"); g.TestNext(); g.TestPick("coupon"); Shot(g, "17-시작 방법"); g.TestNext(); Is(g.Choice == "coupon", "시작 도우미: 연결 확인 뒤 예제 고르기"); f.StartWith(g.Choice); }
+                Is(f.Store.Projects.Count == 1 && f.Doc.Bool("list_mode") && f.Pending(0) && f.LastFrame != null, "예제 프로젝트 만들기(빈 프로젝트는 대신함)"); Shot(f, "18-예제"); f.SetList("AAA", true); f.Run("all"); Is(said.Any(x => x.Contains("아직 설정하지 않은")) && !f.Busy, "설정 전 실행은 이유를 알림");
+                foreach (int i in new[] { 0, 3, 4 }) { var s = Spec.Steps(f.Doc)[i]; using (var e = new StepEditor(f, "click", s)) { e.Show(); Pump(e, () => e.Ready); said.Clear(); e.Save(); if (i == 0) Is(e.ResultArgs == null && said.Count == 1, "위치를 안 고르면 저장되지 않음"); e.TestPick(i == 0 ? 0 : 100 + i, 0); e.Save(); f.Commit(f.Doc.Clone(), i, e.ResultTitle, e.ResultArgs); } }
+                Is(!f.Pending(0) && Spec.Args(Spec.Steps(f.Doc)[0]).Int("x") == 0, "설정하면 표시가 사라짐"); foreach (var s in Spec.Steps(f.Doc)) foreach (var k in new[] { "delay", "seconds" }) if (Spec.Args(s).Has(k)) Spec.Args(s)[k] = 0.0; f.Run("all"); Pump(f, () => !f.Busy); Is(string.Join(",", dev.Actions) == "ime on,tap 0 0,clear,utext AAA,tap 103 0,tap 104 0,ime off", "예제를 설정한 뒤 실행: " + string.Join(",", dev.Actions));
+                dev.Screen = n => bigger; f.ShowFrame(bigger); f.TestFit(); Is(Spec.Size(f.Doc)[0] == 1080 && Spec.Args(Spec.Steps(f.Doc)[3]).Int("x") == 207, "화면에서 크기 맞추기"); f.TestUndo(); Is(Spec.Size(f.Doc)[0] == 540, "크기 맞추기 되돌리기"); f.Close();
+            }
+            using (var f = Form("guide2")) { f.FindHook = () => new List<string>(); using (var g = new StartGuide(f)) { g.Show(); Pump(g, () => !g.Working); Is(g.StateText.StartsWith("찾지 못했습니다"), "앱플레이어가 없을 때 안내"); } f.Close(); }
+        }
+        /// <summary>GitHub에 실제로 공개된 릴리스를 받아 검사까지 해 봅니다.</summary>
+        public static int Fetch(string report)
+        {
+            try { var u = Updater.Check(new Version(0, 1, 0)); if (u == null) { File.WriteAllText(report, "NONE"); return 0; } string f = report + ".exe"; Updater.Download(u, f); File.WriteAllText(report, "FETCHED " + u.Version + " " + new FileInfo(f).Length); return 0; }
+            catch (UserError e) { File.WriteAllText(report, "ERROR " + e.Message); return 0; }
         }
         static IntPtr Pos(Point p) { return (IntPtr)((p.Y << 16) | (p.X & 0xFFFF)); }
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);

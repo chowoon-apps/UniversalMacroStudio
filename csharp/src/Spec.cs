@@ -167,6 +167,8 @@ namespace UMS
                 {
                     var s = steps[i]; string op = s.Str("op"); var a = Args(s);
                     if (!Labels.ContainsKey(op)) throw new UserError("지원하지 않는 명령");
+                    if (s.Bool("todo") && s.Bool("enabled", true)) throw new UserError("아직 설정하지 않은 명령어입니다. 두 번 눌러 설정하거나, 쓰지 않으면 체크를 끄세요.");
+                    if (s.Bool("todo")) continue;
                     if (Group(s) != null && !groups.Has(Group(s))) throw new UserError("그룹 정보 없음");
                     if (op.StartsWith("image_") && (doc.Obj("images") == null || !doc.Obj("images").Has(a.Str("image")))) throw new UserError("등록 이미지 없음");
                     foreach (var k in new[] { "seconds", "delay", "timeout", "restart_delay", "boot_timeout" })

@@ -25,6 +25,9 @@ $child = Get-Content "$($r.Dir)\report.txt.child" -Raw -ErrorAction SilentlyCont
 if ($r.Text -ne 'SWAPPED' -or $child -notlike 'PASS*' -or (Test-Path "$($r.Exe).old")) { throw '업데이트 교체 실패' }
 $r = Run-Copy 'cs-back' '--self-test-update "REPORT" broken' 90; Write-Host $r.Text
 if ($r.Text -notlike 'ROLLBACK True*' -or (Get-FileHash $r.Exe).Hash -ne (Get-FileHash $exe).Hash) { throw '되돌리기 실패' }
+Write-Host '== GitHub에 공개된 릴리스 실제로 받아 보기'
+$r = Run-Copy 'cs-fetch' '--self-test-fetch "REPORT"' 120; Write-Host $r.Text
+if ($r.Text -like 'ERROR*') { if ($r.Text -match '횟수 제한|연결하지 못했습니다') { Write-Host "::warning::$($r.Text)" } else { throw '릴리스 받기 실패' } }
 Write-Host '== Python 버전과 결과 비교'
 python -m pip install -q -r "$repo\system\requirements.txt"; $env:PYTHONUTF8 = '1'
 python "$repo\csharp\tests\parity.py" $exe --parity; if ($LASTEXITCODE) { throw 'Python 버전과 결과가 다름' }

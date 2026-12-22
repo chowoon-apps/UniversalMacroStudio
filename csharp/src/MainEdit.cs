@@ -89,7 +89,7 @@ namespace UMS
             if (busy || i < 0 || i >= Doc.Arr("steps").Count) return; var s = Spec.Steps(Doc)[i]; var before = Collect().Clone();
             using (var f = new StepEditor(this, s.Str("op"), s)) { PauseLive(() => f.ShowDialog(this)); if (f.ResultArgs == null) return; Commit(before, i, f.ResultTitle, f.ResultArgs); }
         }
-        public void Commit(JObj before, int i, string title, JObj a) { var s = Spec.Steps(Doc)[i]; s["title"] = title; s["args"] = a; if (!Json.Same(before, Doc)) { undo.Add(before); redo.Clear(); states.Clear(); } RefreshAll(); List.Pick(new[] { i }); SaveDoc(); }
+        public void Commit(JObj before, int i, string title, JObj a) { var s = Spec.Steps(Doc)[i]; s["title"] = title; s["args"] = a; s.Remove("todo"); if (!Json.Same(before, Doc)) { undo.Add(before); redo.Clear(); states.Clear(); } RefreshAll(); List.Pick(new[] { i }); SaveDoc(); }
         void PauseLive(Action a) { bool l = live.Checked; live.Checked = false; try { a(); } finally { live.Checked = l; } }
         void ToggleIds(List<int> ids) { var s = Spec.Steps(Doc); bool on = !ids.All(i => s[i].Bool("enabled", true)); foreach (int i in ids) s[i]["enabled"] = on; }
         void Fold(ListRow r) { if (!r.IsGroup) return; var m = Spec.Groups(Doc).Obj(r.Group); m["collapsed"] = !m.Bool("collapsed"); RefreshList(); if (!busy) SaveDoc(); }
@@ -128,19 +128,10 @@ namespace UMS
         {
             var m = Ui.Menu(); var i = m.Items; bool parked = ctl != null && ctl.Parked; Ui.Item(i, "설정 오류 검사", () => { try { Spec.Validate(Collect()); Ui.Info(this, "설정 검사", "그룹 연결, 이미지, 시간 설정에 문제가 없습니다.\n실제 화면에서 잘 되는지는 실행해서 확인하세요."); } catch (UserError e) { Ui.Error(this, "설정 검사", e.Message); } }, !busy);
             Ui.Item(i, parked ? "한 단계만 실행" : "고른 명령어만 실행", () => { if (ctl != null && ctl.Parked) { ctl.SingleStep = true; ctl.Paused = false; } else Run("test"); }, parked || (!busy && List.PickedSteps().Count == 1)); Ui.Item(i, "정지 예약 취소", CancelStop, ctl != null && ctl.StopAfter >= 0); i.Add(new ToolStripSeparator());
-            Ui.Item(i, "준비 상태 확인", ReadyCheck, !busy); Ui.Item(i, "한글 키보드(ADBKeyBoard) 설치…", InstallKeyboard, !busy); Ui.Item(i, "오류 화면 폴더 열기", () => { string d = Path.Combine(Store.Dir, "errors"); Directory.CreateDirectory(d); Open(d); }); Ui.Item(i, "데이터 폴더 열기", () => Open(Store.Dir)); i.Add(new ToolStripSeparator()); Ui.Item(i, "업데이트 확인", () => UpdateUi.Check(this), !busy); Ui.Item(i, "프로그램 정보", () => Ui.Info(this, "프로그램 정보", AppInfo.Title + "\n\n" + Updater.PageUrl)); return m;
+            Ui.Item(i, "시작 도우미…", Guide, !busy); Ui.Item(i, "준비 상태 확인", ReadyCheck, !busy); Ui.Item(i, "한글 키보드(ADBKeyBoard) 설치…", InstallKeyboard, !busy); Ui.Item(i, "오류 화면 폴더 열기", () => { string d = Path.Combine(Store.Dir, "errors"); Directory.CreateDirectory(d); Open(d); }); Ui.Item(i, "데이터 폴더 열기", () => Open(Store.Dir)); Ui.Item(i, "바탕 화면에 바로 가기 만들기", Shortcut); i.Add(new ToolStripSeparator()); Ui.Item(i, "업데이트 확인", () => UpdateUi.Check(this), !busy); Ui.Item(i, "프로그램 정보", () => Ui.Info(this, "프로그램 정보", AppInfo.Title + "\n\n" + Updater.PageUrl)); return m;
         }
         static void Open(string p) { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(p) { UseShellExecute = true }); } catch (System.ComponentModel.Win32Exception) { } }
         void InstallKeyboard() { using (var o = new OpenFileDialog { Title = "ADBKeyBoard APK 고르기", Filter = "안드로이드 앱 (*.apk)|*.apk" }) if (o.ShowDialog(this) == DialogResult.OK) { string f = o.FileName; Adb1(this, a => a.InstallKeyboard(f), r => { Log("키보드 설치: " + r); Ui.Info(this, "한글 키보드", "설치했습니다. 한글 입력이 필요할 때 자동으로 바꿔 쓰고, 끝나면 원래 키보드로 되돌립니다."); }); } }
-        void ReadyCheck()
-        {
-            string serial = Serial, path = adbPath; Work(() =>
-            {
-                var l = new List<string>(); Action<bool, string, string> add = (ok, t, bad) => l.Add((ok ? "✔ " : "✖ ") + t + (ok ? "" : "\n     → " + bad)); bool adb = File.Exists(path); add(adb, "ADB 실행 파일", "[연결 설정…]에서 앱플레이어의 adb.exe를 지정하세요."); bool dev = false;
-                if (adb && serial != "") try { var a = new Adb(path, serial); var f = a.Screenshot(); dev = true; add(true, "앱플레이어 연결 · 화면 " + f.W + "×" + f.H, ""); add(a.HasKeyboard(), "한글 입력용 ADBKeyBoard", "한글을 입력할 때만 필요합니다. 도구 → 한글 키보드 설치"); } catch (UserError e) { if (!dev) add(false, "앱플레이어 연결", e.Message); else add(false, "한글 입력용 ADBKeyBoard", e.Message); } else add(false, "앱플레이어 연결", "[기기 찾기]를 누르세요.");
-                add(Ocr.FindExe() != null, "글자 인식용 Tesseract OCR", "[문자·숫자 인식]을 쓸 때만 필요합니다. github.com/UB-Mannheim/tesseract/wiki 에서 설치하고, 설치할 때 Korean 언어를 고르세요."); return string.Join("\n\n", l);
-            }, r => Ui.Info(this, "준비 상태", r));
-        }
 
         // ── 프로젝트 ──
         void RefreshProjects() { loading = true; projectBox.Items.Clear(); projectBox.Items.AddRange(Store.Projects.Keys.Cast<object>().ToArray()); projectBox.SelectedItem = Store.Current; loading = false; Text = Store.Current + " - " + AppInfo.Title; }

@@ -27,7 +27,7 @@ namespace UMS
             this.app = app; this.op = op; isNew = step == null; original = step == null ? new JObj() : Spec.Args(step).Clone(); args = Spec.Defaults(op); foreach (var k in original.Keys) args[k] = Json.Clone(original[k]);
             if (!isNew && op == "image_click" && !original.Has("random_inside")) args["random_inside"] = false; // 예전 명령은 가운데 클릭 유지
             if (op != "swipe" && Points.Contains(op) && original.Has("region") && !original.Has("rx")) { var r = Py.Ints(original["region"]); int x = args.Int("x"), y = args.Int("y"); args["rx"] = (long)Math.Max(0, Math.Min(x - r[0], r[2] - x)); args["ry"] = (long)Math.Max(0, Math.Min(y - r[1], r[3] - y)); }
-            assets = app.Doc.Obj("images").Clone(); hasStart = hasEnd = !isNew;
+            assets = app.Doc.Obj("images").Clone(); bool todo = !isNew && step.Bool("todo"); hasStart = hasEnd = !isNew && !todo; if (todo && args.Has("x")) args["x"] = args["y"] = 0L;
             Text = (isNew ? "명령어 추가 - " : "명령어 수정 - ") + Spec.Labels[op]; Font = Ui.Font; BackColor = Ui.Back; ForeColor = Ui.Ink; AutoScaleMode = AutoScaleMode.None; ShowInTaskbar = false; MinimizeBox = false; ShowIcon = false; KeyPreview = true; StartPosition = FormStartPosition.CenterParent;
             var area = System.Windows.Forms.Screen.FromControl(app).WorkingArea; bool v = Visual(op); ClientSize = new Size(Math.Min(area.Width - Ui.S(40), Ui.S(v ? 1040 : 520)), Math.Min(area.Height - Ui.S(80), Ui.S(v ? 740 : 560))); MinimumSize = new Size(Ui.S(v ? 760 : 420), Ui.S(360));
             KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) { e.Handled = true; Close(); } };
@@ -134,7 +134,7 @@ namespace UMS
         }
         void SetFrame(Frame f, bool fresh)
         {
-            var size = Spec.Size(app.Doc); if (size != null && (size[0] != f.W || size[1] != f.H)) { status.Text = "기준 해상도 " + size[0] + "×" + size[1] + "와 다른 화면입니다 (" + f.W + "×" + f.H + ")"; live.Checked = false; return; }
+            var size = Spec.Size(app.Doc); if (size != null && (size[0] != f.W || size[1] != f.H)) { status.Text = "기준 해상도 " + size[0] + "×" + size[1] + "와 다른 화면입니다 (" + f.W + "×" + f.H + "). [실행 설정] 탭에서 맞출 수 있습니다."; live.Checked = false; return; }
             shot = f; foundBox = null; Screen.Frame = f; status.Text = f.W + "×" + f.H; if (op == "ocr" && crop.Box != null) { crop.Source = f; crop.Reload(); }
         }
 

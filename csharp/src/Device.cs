@@ -24,7 +24,7 @@ namespace UMS
     public sealed class Adb : IDevice
     {
         const string Ime = "com.android.adbkeyboard/.AdbIME";
-        readonly string exe; bool rawFailed;
+        readonly string exe; bool rawFailed; public string CaptureMode { get { return rawFailed ? "PNG 방식" : "빠른 방식"; } }
         static readonly HashSet<string> started = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public string Serial { get; set; }
         public string Exe { get { return exe; } }

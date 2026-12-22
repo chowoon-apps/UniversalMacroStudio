@@ -63,8 +63,8 @@ namespace UMS
             TextRenderer.DrawText(g, (r.Index + 1).ToString("00"), Ui.Small, new Rectangle(x, b.Y, Ui.S(28), b.Height), Ui.Soft, T); x += Ui.S(28);
             using (var f = new SolidBrush(active ? Tint(op) : Color.Silver)) g.FillRectangle(f, x, b.Y + Ui.S(8), Ui.S(4), b.Height - Ui.S(16)); x += Ui.S(10);
             if (s.Bool("breakpoint")) { TextRenderer.DrawText(g, "⏸", Ui.Small, new Rectangle(x, b.Y, Ui.S(18), b.Height), Ui.Danger, T); x += Ui.S(18); }
-            string sum = (title != kind ? kind + " · " : "") + Spec.Summary(s, Doc); int tw = Math.Min(TextRenderer.MeasureText(g, title, Ui.Font, new Size(9999, b.Height), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width + Ui.S(2), (b.Right - x) * 6 / 10); var ink = active ? Ui.Ink : Color.FromArgb(150, 156, 168);
-            TextRenderer.DrawText(g, title, Ui.Font, new Rectangle(x, b.Y, tw, b.Height), ink, T); TextRenderer.DrawText(g, stop ? "여기까지 하고 정지 · " + sum : sum, Ui.Small, new Rectangle(x + tw + Ui.S(6), b.Y, Math.Max(0, b.Right - x - tw - Ui.S(10)), b.Height), stop ? Ui.Danger : Ui.Soft, T);
+            bool todo = s.Bool("todo"); string sum = todo ? "설정 필요 - 두 번 누르세요" : (title != kind ? kind + " · " : "") + Spec.Summary(s, Doc); int tw = Math.Min(TextRenderer.MeasureText(g, title, Ui.Font, new Size(9999, b.Height), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width + Ui.S(2), (b.Right - x) * 6 / 10); var ink = active ? Ui.Ink : Color.FromArgb(150, 156, 168);
+            TextRenderer.DrawText(g, title, Ui.Font, new Rectangle(x, b.Y, tw, b.Height), ink, T); TextRenderer.DrawText(g, stop ? "여기까지 하고 정지 · " + sum : sum, Ui.Small, new Rectangle(x + tw + Ui.S(6), b.Y, Math.Max(0, b.Right - x - tw - Ui.S(10)), b.Height), stop || todo ? Ui.Danger : Ui.Soft, T);
         }
         static void Box(Graphics g, int x, int mid, bool on, bool half)
         {

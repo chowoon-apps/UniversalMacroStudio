@@ -44,7 +44,7 @@ namespace UMS
             // 1) 프로젝트
             var top = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2, Margin = Padding.Empty }; top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             var p = Ui.Row(); p.Controls.Add(Bold(Ui.Text("프로젝트"))); projectBox = Idle(Ui.Combo(new string[0], null)); projectBox.Width = Ui.S(230); projectBox.SelectedIndexChanged += (s, e) => { if (!loading) Switch(projectBox.SelectedItem as string); }; p.Controls.Add(projectBox);
-            p.Controls.Add(Idle(Ui.Btn("새로 만들기", NewProject))); p.Controls.Add(Idle(Ui.Btn("이름 변경", RenameProject))); p.Controls.Add(Idle(MenuBtn("가져오기", m => { Ui.Item(m, "프로젝트 파일 가져오기…", ImportProject); Ui.Item(m, "다른 매크로의 명령어를 끝에 추가…", AppendFile); m.Add(new ToolStripSeparator()); Ui.Item(m, "이전 버전(Python) 데이터 가져오기…", ImportOld); }))); p.Controls.Add(Idle(Ui.Btn("내보내기", Export))); p.Controls.Add(Idle(Ui.Btn("삭제", DeleteProject)));
+            p.Controls.Add(Idle(MenuBtn("새로 만들기", m => { Ui.Item(m, "빈 매크로…", NewProject); m.Add(new ToolStripSeparator()); TemplateItems(m); }))); p.Controls.Add(Idle(Ui.Btn("이름 변경", RenameProject))); p.Controls.Add(Idle(MenuBtn("가져오기", m => { Ui.Item(m, "프로젝트 파일 가져오기…", ImportProject); Ui.Item(m, "다른 매크로의 명령어를 끝에 추가…", AppendFile); m.Add(new ToolStripSeparator()); Ui.Item(m, "이전 버전(Python) 데이터 가져오기…", ImportOld); }))); p.Controls.Add(Idle(Ui.Btn("내보내기", Export))); p.Controls.Add(Idle(Ui.Btn("삭제", DeleteProject)));
             status = Ui.Text("대기"); status.Font = Ui.Bold; status.Anchor = AnchorStyles.Right; top.Controls.Add(p, 0, 0); top.Controls.Add(status, 1, 0); root.Controls.Add(top);
             // 2) 기기
             var d = Ui.Row(); d.Controls.Add(Bold(Ui.Text("앱플레이어"))); deviceBox = Idle(Ui.Combo(new string[0], null)); deviceBox.Width = Ui.S(190); d.Controls.Add(deviceBox); var find = Idle(Ui.Btn("기기 찾기", () => Discover(false))); d.Controls.Add(find); tip.SetToolTip(find, "켜져 있는 앱플레이어를 찾습니다."); d.Controls.Add(Idle(Ui.Btn("화면 가져오기", Grab)));
@@ -83,7 +83,7 @@ namespace UMS
         {
             var page = Tab("실행 설정"); var t = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2 }; page.Controls.Add(t); t.Controls.Add(Ui.Text("최대 실행 시간 (초)")); limitBox = Idle(new NumericUpDown { Minimum = 1, Maximum = 86400, Width = Ui.S(110), Margin = new Padding(0, Ui.S(3), 0, Ui.S(3)) }); t.Controls.Add(limitBox); t.Controls.Add(new Label { AutoSize = true }); t.Controls.Add(Ui.Text("이 시간이 지나면 자동으로 멈춥니다. 1800초는 30분입니다. 일시정지한 시간도 포함됩니다.", true, 380));
             t.Controls.Add(Ui.Text("모두 정상으로 끝나면")); finishBox = Idle(Ui.Combo(new[] { "아무것도 하지 않음", "게임 종료", "게임 재실행" }, "아무것도 하지 않음")); t.Controls.Add(finishBox); t.Controls.Add(Ui.Text("대상 앱")); var r = Ui.Row(); finishApp = Idle(Ui.Box("")); finishApp.Width = Ui.S(230); r.Controls.Add(finishApp); t.Controls.Add(r); t.Controls.Add(new Label { AutoSize = true }); r = Ui.Row(); r.Controls.Add(Idle(Ui.Btn("지금 켜진 앱", () => Adb1(this, a => a.ForegroundPackage(), x => finishApp.Text = x)))); r.Controls.Add(Idle(Ui.Btn("설치된 앱에서 고르기", () => PickPackage(this, x => finishApp.Text = x)))); t.Controls.Add(r);
-            t.Controls.Add(Ui.Text("기준 해상도")); r = Ui.Row(); r.Controls.Add(Idle(Ui.Btn("기준 해상도 초기화…", () => { if (Doc["size"] != null && Ui.Ask(this, "기준 해상도 초기화", "다음에 저장하는 화면을 새 기준으로 삼습니다. 이미 만든 좌표와 이미지는 맞지 않을 수 있어 다시 지정해야 합니다. 초기화할까요?", true)) Edit(() => Doc["size"] = null); }))); t.Controls.Add(r);
+            t.Controls.Add(Ui.Text("기준 해상도")); r = Ui.Row(); r.Controls.Add(Idle(Ui.Btn("지금 화면 크기에 맞추기…", FitSize))); r.Controls.Add(Idle(Ui.Btn("기준 해상도 초기화…", () => { if (Doc["size"] != null && Ui.Ask(this, "기준 해상도 초기화", "다음에 저장하는 화면을 새 기준으로 삼습니다. 이미 만든 좌표와 이미지는 맞지 않을 수 있어 다시 지정해야 합니다. 초기화할까요?", true)) Edit(() => Doc["size"] = null); }))); t.Controls.Add(r);
         }
         void BuildImages()
         {
@@ -110,7 +110,7 @@ namespace UMS
         }
         string Serial { get { return deviceBox.SelectedItem as string ?? ""; } }
         public IDevice Device() { if (DeviceHook != null) return DeviceHook(); if (Serial == "") throw new UserError("[기기 찾기]를 눌러 앱플레이어를 먼저 연결하세요."); return new Adb(adbPath, Serial); }
-        void ShowFrame(Frame f) { LastFrame = f; screen.Frame = f; SizeText(); }
+        public void ShowFrame(Frame f) { LastFrame = f; screen.Frame = f; SizeText(); }
         void SizeText() { var s = Spec.Size(Doc); bool same = s != null && (LastFrame == null || (s[0] == LastFrame.W && s[1] == LastFrame.H)); sizeLabel.Text = same ? "기준 " + s[0] + "×" + s[1] : LastFrame == null ? "" : "화면 " + LastFrame.W + "×" + LastFrame.H + (s == null ? "" : " ≠ 기준 " + s[0] + "×" + s[1]); sizeLabel.ForeColor = s != null && LastFrame != null && (s[0] != LastFrame.W || s[1] != LastFrame.H) ? Ui.Danger : Ui.Soft; }
         void DrawOverlay(Graphics g, ScreenView v)
         {
@@ -149,6 +149,8 @@ namespace UMS
         public void AutoStart()
         {
             if (Store.IsFresh) FirstRun();
+            if (Store.IsFresh && !Store.Session.Bool("guide")) { Guide(); return; }
+            if (adbPath == "") adbPath = Finder2.RunningAdb();
             if (adbPath != "") Discover(false, true); else Log("앱플레이어의 adb.exe를 자동으로 찾지 못했습니다. [연결 설정…]에서 지정하세요.");
         }
         void FirstRun()
@@ -164,8 +166,9 @@ namespace UMS
         }
         void Discover(bool connect, bool quiet = false)
         {
+            if (adbPath == "" || !File.Exists(adbPath)) { string near = Adb.Find(AppInfo.Dir); adbPath = near != "" ? near : Finder2.RunningAdb(); }
             Adb a; try { a = new Adb(adbPath); } catch (UserError e) { if (!quiet) Ui.Error(this, "기기 찾기", e.Message); return; } string ep = endpoint;
-            Func<List<string[]>> job = () => { string note = null; var l = a.Devices(); if (connect || !l.Any(x => x[1] == "device")) try { note = a.Connect(ep); l = a.Devices(); } catch (UserError e) { note = e.Message; } if (connect && note != null) Log(note); return l; };
+            Func<List<string[]>> job = () => Finder2.Devices(a, ep, connect, Log);
             Action<List<string[]>> done = l =>
             {
                 string old = Serial; var ok = l.Where(x => x[1] == "device").Select(x => x[0]).ToList(); deviceBox.Items.Clear(); deviceBox.Items.AddRange(ok.Cast<object>().ToArray()); int at = ok.IndexOf(connect ? ep : old); if (at < 0) at = ok.IndexOf(old); if (at < 0 && ok.Count == 1) at = 0; deviceBox.SelectedIndex = at;
@@ -176,13 +179,14 @@ namespace UMS
             if (quiet) Task.Run(job).ContinueWith(t => Post(() => { if (t.IsFaulted) Log("기기 찾기: " + Why(t.Exception)); else if (!busy) done(t.Result); })); else Work(job, done);
         }
         void Grab() { IDevice d; try { d = Device(); } catch (UserError e) { Ui.Error(this, "화면 가져오기", e.Message); return; } Work(() => d.Screenshot(), ShowFrame); }
-        void ConnectSettings()
+        void ConnectSettings() { ConnectSettings(this); }
+        public void ConnectSettings(Form owner)
         {
             using (var f = Ui.Dialog("연결 설정", 560, 0))
             {
                 var p = Ui.Stack(); p.Padding = new Padding(Ui.S(16)); p.Controls.Add(Ui.Text("ADB 실행 파일 (앱플레이어 폴더의 adb.exe)")); var r = Ui.Row(); var path = Ui.Box(adbPath); path.Width = Ui.S(420); r.Controls.Add(path); r.Controls.Add(Ui.Btn("찾기", () => { using (var o = new OpenFileDialog { Filter = "ADB (adb.exe)|adb.exe|실행 파일|*.exe" }) if (o.ShowDialog(f) == DialogResult.OK) path.Text = o.FileName; })); p.Controls.Add(r);
                 p.Controls.Add(Ui.Text("연결 주소 (자동으로 못 찾을 때 사용)")); var ep = Ui.Box(endpoint); p.Controls.Add(ep); p.Controls.Add(Ui.Text("MuMu의 첫 번째 창은 보통 127.0.0.1:16384이고, 창마다 번호가 다릅니다.", true, 500)); p.Controls.Add(Ui.OkCancel(f, "저장하고 연결")); f.Controls.Add(p); f.AutoSize = true; f.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-                if (f.ShowDialog(this) == DialogResult.OK) { adbPath = path.Text.Trim().Trim('"'); endpoint = ep.Text.Trim(); Persist(); Discover(true); }
+                if (f.ShowDialog(owner) == DialogResult.OK) { adbPath = path.Text.Trim().Trim('"'); endpoint = ep.Text.Trim(); Persist(); if (owner == this) Discover(true); }
             }
         }
 

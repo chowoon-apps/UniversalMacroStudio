@@ -80,7 +80,7 @@ namespace UMS
             Frame Shot()
             {
                 ctl.Checkpoint(); var f = dev.Screenshot(); opt.OnFrame(f);
-                if (f.W != w || f.H != h) throw new UserError("화면 해상도가 바뀌어 멈췄습니다. 기준 " + w + "×" + h + ", 현재 " + f.W + "×" + f.H + ". 좌표와 이미지를 다시 확인하세요.");
+                if (f.W != w || f.H != h) throw new UserError("화면 해상도가 바뀌어 멈췄습니다. 기준 " + w + "×" + h + ", 현재 " + f.W + "×" + f.H + ". [실행 설정] 탭의 [지금 화면 크기에 맞추기…]를 쓰거나 앱플레이어 해상도를 되돌리세요.");
                 return f;
             }
             int[] Pt(int x, int y) { if (x < 0 || x >= w || y < 0 || y >= h) throw new UserError("화면 밖 좌표"); return new[] { x, y }; }

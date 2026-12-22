@@ -83,6 +83,8 @@ namespace UMS
             SaveDoc(); List.Invalidate(); Log("바꾼 시간은 그 명령어가 다음에 실행될 때부터 적용됩니다.");
         }
         // 시험용
+        public bool Pending(int i) { return Spec.Steps(Doc)[i].Bool("todo"); }
+        public void TestFit() { FitSize(); }
         public bool Busy { get { return busy; } }
         public Control Ctl { get { return ctl; } }
         public string State(int i) { string s; return states.TryGetValue(i, out s) ? s : null; }
