@@ -19,6 +19,7 @@ namespace UMS
             Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); Ui.Init();
             if (cmd == "--self-test") return SelfTest.Run(a[1], a.Length > 2 ? a[2] : null);
             if (cmd == "--self-test-update") return SelfTest.Update(a[1], a.Length > 2 ? a[2] : "");
+            if (a.Length > 2 && a[2] == "--crash") return 3; // 시험: 켜지자마자 꺼지는 새 버전
             int from = 0; if (cmd == "--updated" && a.Length > 1) int.TryParse(a[1], out from); string report = a.Length > 2 && a[2] == "--report" ? a[3] : null;
             if (!Lock()) { MessageBox.Show("이미 실행 중입니다.", AppInfo.Label); return 1; }
             string data = Path.Combine(AppInfo.Dir, "data");

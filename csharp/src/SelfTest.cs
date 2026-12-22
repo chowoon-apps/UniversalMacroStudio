@@ -157,7 +157,7 @@ namespace UMS
         {
             try
             {
-                string fresh = Updater.DownloadPath; if (mode == "broken") File.WriteAllText(fresh, "프로그램이 아님"); else File.Copy(AppInfo.Exe, fresh, true); Updater.Swap(fresh, "--report \"" + report + ".child\""); File.WriteAllText(report, "SWAPPED"); return 0;
+                string fresh = Updater.DownloadPath; File.Copy(AppInfo.Exe, fresh, true); Updater.Swap(fresh, mode == "broken" ? "--crash" : "--report \"" + report + ".child\""); File.WriteAllText(report, "SWAPPED"); return 0;
             }
             catch (UserError e) { File.WriteAllText(report, "ROLLBACK " + File.Exists(AppInfo.Exe) + " " + e.Message); return 0; }
         }
