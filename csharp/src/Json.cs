@@ -18,7 +18,7 @@ namespace UMS
         public object this[string k]
         {
             get { object v; return map.TryGetValue(k, out v) ? v : null; }
-            set { if (!map.ContainsKey(k)) keys.Add(k); map[k] = value; }
+            set { if (!map.ContainsKey(k)) keys.Add(k); map[k] = Json.Norm(value); }
         }
         public JObj Set(string k, object v) { this[k] = v; return this; }
         public bool Remove(string k) { if (!map.Remove(k)) return false; keys.Remove(k); return true; }

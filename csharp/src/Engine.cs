@@ -51,7 +51,7 @@ namespace UMS
         public int Start; public bool Test, FinishAction; public string Group;
         public Action<string> Log = s => { }; public Action<Frame> OnFrame = f => { }; public Action<StepEvent> OnStep = e => { };
         public Action<string> OnBegin = s => { }; public Action<string, string> OnFinish = (a, b) => { };
-        public Random Random = new Random();
+        public Random Random = new Random(Guid.NewGuid().GetHashCode()); // 시각으로 만들면 잇달아 실행할 때 같은 위치가 나옴
     }
 
     /// <summary>매크로 실행 엔진. Python 0.15의 run_studio와 같은 순서로 동작합니다.</summary>

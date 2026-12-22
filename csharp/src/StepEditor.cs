@@ -64,10 +64,10 @@ namespace UMS
             if (IsImage(op) || op == "ocr")
             {
                 if (op != "ocr") { Line("이미지 이름", imageName); match.Margin = new Padding(0, Ui.S(3), 0, Ui.S(3)); Line("일치율 기준 (%)", match); match.ValueChanged += (s, e) => { if (!filling) ClearFound(); }; }
-                crop = new CropView { Height = Ui.S(170), Margin = new Padding(0, Ui.S(8), 0, Ui.S(2)), Dragging = () => { live.Checked = false; }, Changed = CropChanged }; Wide(crop, true); Wide(cropText);
+                crop = new CropView { Height = Ui.S(140), Margin = new Padding(0, Ui.S(8), 0, Ui.S(2)), Dragging = () => { live.Checked = false; }, Changed = CropChanged }; Wide(crop, true); Wide(cropText);
                 Wide(Ui.Text(op == "ocr" ? "왼쪽 화면에서 읽을 부분을 끌어 지정하세요." : "왼쪽 화면에서 끌면 이 명령어의 이미지가 새로 바뀝니다. 다른 명령어와 함께 쓰는 이미지는 따로 복사됩니다.", true, 335));
-                Wide(Ui.Btn("영역 처음으로", () => { if (firstCrop != null) { crop.Box = (int[])firstCrop.Clone(); crop.Reload(); CropChanged(); } }));
-                tryBtn = Ui.Btn(op == "ocr" ? "글자 인식 테스트 (누르지 않음)" : "이미지 인식 테스트 (누르지 않음)", () => { if (op == "ocr") TestOcr(); else TestImage(); }); Wide(tryBtn); Wide(result);
+                
+                var tr = Ui.Row(); tryBtn = Ui.Btn("인식 테스트 (누르지 않음)", () => { if (op == "ocr") TestOcr(); else TestImage(); }); tr.Controls.Add(tryBtn); tr.Controls.Add(Ui.Btn("영역 처음으로", () => { if (firstCrop != null) { crop.Box = (int[])firstCrop.Clone(); crop.Reload(); CropChanged(); } })); Wide(tr); Wide(result);
                 if (op == "ocr") { crop.Box = Py.Ints(args["ocr_region"]); firstCrop = crop.Box; CropLabel(); } else ShowAsset();
             }
             if (Points.Contains(op) || op == "image_click") { actBtn = Ui.Btn("실제로 눌러 보기", TestAction); Wide(actBtn); if (op != "image_click") Wide(result); }

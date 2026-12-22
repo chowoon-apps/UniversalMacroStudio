@@ -52,7 +52,10 @@ namespace UMS
             var p = Row(); p.Margin = new Padding(0, S(12), 0, 0); var a = Btn(ok, null, true); var c = Btn("취소", null); a.MinimumSize = c.MinimumSize = new Size(S(92), S(32));
             a.Click += (s, e) => { if (accept == null || accept()) f.DialogResult = DialogResult.OK; }; c.DialogResult = DialogResult.Cancel; p.Controls.Add(a); p.Controls.Add(c); f.AcceptButton = a; f.CancelButton = c; return p;
         }
-        public static FlowLayoutPanel Row() { return new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = Padding.Empty, Anchor = AnchorStyles.Left }; }
+        public static FlowLayoutPanel Row() { var p = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = Padding.Empty, Anchor = AnchorStyles.Left }; Center(p); return p; }
+        /// <summary>한 줄에 놓인 글자, 체크 상자, 버튼의 높이 가운데를 맞춥니다.</summary>
+        public static void Center(FlowLayoutPanel p) { p.ControlAdded += (s, e) => e.Control.Anchor = AnchorStyles.Left; }
+        public static TableLayoutPanel Table(params RowStyle[] rows) { var t = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = rows.Length, Margin = Padding.Empty }; t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); foreach (var r in rows) t.RowStyles.Add(r); return t; }
         public static FlowLayoutPanel Stack() { return new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, FlowDirection = FlowDirection.TopDown, Margin = Padding.Empty }; }
         public static Button Btn(string text, Action click, bool accent = false)
         {
@@ -183,7 +186,7 @@ namespace UMS
             if (!Editable || view == null) return null; var b = BoxView(); float d = Ui.S(8); if (p.X < b.X - d || p.X > b.Right + d || p.Y < b.Y - d || p.Y > b.Bottom + d) return null;
             string h = Math.Abs(p.X - b.X) <= d ? "l" : Math.Abs(p.X - b.Right) <= d ? "r" : "", v = Math.Abs(p.Y - b.Y) <= d ? "t" : Math.Abs(p.Y - b.Bottom) <= d ? "b" : ""; return h + v == "" ? "move" : h + v;
         }
-        public static int[] Resize(int[] b, int dx, int dy, string mode, int w, int h)
+        public static int[] Stretch(int[] b, int dx, int dy, string mode, int w, int h)
         {
             int l = b[0], t = b[1], r = b[2], m = b[3];
             if (mode == "move") { dx = Math.Max(-l, Math.Min(w - 1 - r, dx)); dy = Math.Max(-t, Math.Min(h - 1 - m, dy)); return new[] { l + dx, t + dy, r + dx, m + dy }; }
@@ -194,14 +197,14 @@ namespace UMS
         protected override void OnMouseMove(MouseEventArgs e)
         {
             if (mode == null) { string h = Hit(e.Location); Cursor = h == null ? Cursors.Default : h == "move" ? Cursors.SizeAll : h.Length == 2 ? (h == "lt" || h == "rb" ? Cursors.SizeNWSE : Cursors.SizeNESW) : h == "l" || h == "r" ? Cursors.SizeWE : Cursors.SizeNS; return; }
-            float s = Area().Width / shown.Width; Box = Resize(origin, (int)Math.Round((e.X - from.X) / s), (int)Math.Round((e.Y - from.Y) / s), mode, Source.W, Source.H); Invalidate();
+            float s = Area().Width / shown.Width; Box = Stretch(origin, (int)Math.Round((e.X - from.X) / s), (int)Math.Round((e.Y - from.Y) / s), mode, Source.W, Source.H); Invalidate();
         }
         protected override void OnMouseUp(MouseEventArgs e) { if (mode == null) return; mode = null; Reload(); if (Changed != null) Changed(); }
         protected override bool IsInputKey(Keys k) { var c = k & Keys.KeyCode; return c == Keys.Left || c == Keys.Right || c == Keys.Up || c == Keys.Down || base.IsInputKey(k); }
         protected override void OnKeyDown(KeyEventArgs e)
         {
             int n = e.Control ? 10 : 1, dx = e.KeyCode == Keys.Left ? -n : e.KeyCode == Keys.Right ? n : 0, dy = e.KeyCode == Keys.Up ? -n : e.KeyCode == Keys.Down ? n : 0;
-            if (!Editable || (dx == 0 && dy == 0)) return; if (Dragging != null) Dragging(); Box = Resize(Box, dx, dy, e.Shift ? (dx != 0 ? "r" : "b") : "move", Source.W, Source.H); Reload(); if (Changed != null) Changed();
+            if (!Editable || (dx == 0 && dy == 0)) return; if (Dragging != null) Dragging(); Box = Stretch(Box, dx, dy, e.Shift ? (dx != 0 ? "r" : "b") : "move", Source.W, Source.H); Reload(); if (Changed != null) Changed();
         }
         protected override void Dispose(bool d) { if (d && view != null) { view.Dispose(); view = null; } base.Dispose(d); }
     }
